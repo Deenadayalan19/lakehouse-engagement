@@ -1,0 +1,56 @@
+# Databricks Asset Bundle — Northwind Retail lakehouse
+# Deploy: databricks bundle deploy -t dev
+# Docs-first note: validate names/fields against your CLI version with
+# `databricks bundle schema` — this skeleton is intentionally minimal.
+
+bundle:
+  name: northwind-lakehouse
+
+variables:
+  catalog:
+    default: northwind_dev
+  landing_path:
+    description: Volume path where the generator drops POS JSON files
+    default: /Volumes/northwind_dev/landing/pos
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      # host picked up from your configured CLI profile
+    variables:
+      catalog: northwind_dev
+
+  prod:
+    mode: production
+    variables:
+      catalog: northwind_prod
+    # TODO (Day 25): run_as a service principal — this is ADR-003 material.
+
+resources:
+  jobs:
+    generate_data:
+      name: "northwind-generate-data"
+      tasks:
+        - task_key: generate
+          notebook_task:
+            notebook_path: ./data_generator/run_generator.ipynb
+          # TODO: job cluster spec (small, auto-terminating) — ADR-004 material
+
+    northwind_pipeline_refresh:
+      name: "northwind-pipeline-refresh"
+      tasks:
+        - task_key: refresh
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.northwind_dlt.id}
+
+  pipelines:
+    northwind_dlt:
+      name: "northwind-dlt"
+      catalog: ${var.catalog}
+      target: silver
+      libraries:
+        - notebook:
+            path: ./dlt_pipeline/pipeline.py
+      # serverless: true   # uncomment if available on your tier; note it in ADR-002
