@@ -1,0 +1,50 @@
+# Authored by Claude from use-case.md (the doc -> POC mapping).
+# Each choice below traces to a line in the client brief.
+client: Acme Retail
+slug: acme-retail-poc
+catalog: main
+schema: acme_retail_poc
+
+# brief #1 daily revenue view + synthetic data  -> poc_synthetic
+# brief #4 mask customer email from analysts     -> uc_governance
+blueprints:
+  - poc_synthetic
+  - uc_governance
+
+config:
+  poc:                          # brief: looks like Acme's business, ~30 days
+    rows: 6000
+    days: 30
+    regions: [North, South, East, West]
+    categories: [Apparel, Home, Electronics, Grocery]
+    email_domain: acme-retail.com
+  governance:                   # brief #4: hide customer email from analysts
+    table: bronze_orders        # mask the existing synthetic table...
+    create_table: false         # ...don't recreate it (poc_synthetic owns it)
+    column: email
+    group: analysts
+  genie:                        # brief #3: ask questions in plain English
+    title: Acme Retail - Genie
+    tables:
+      - main.acme_retail_poc.gold_daily_revenue
+  dashboard:                    # brief #2: executive self-serve dashboard
+    title: Acme Retail - Executive POC
+    date_col: day
+    measure_col: revenue
+    category_col: category
+
+requirements:
+  - Trusted daily revenue by region and product category
+  - Executives self-serve via an at-a-glance dashboard (no SQL)
+  - Business users ask questions in plain English (Genie)
+  - Customer email (PII) hidden from analyst roles, enforced by Unity Catalog
+  - Operable by a 3-person team and easy to tear down
+
+success_criteria:
+  - id: revenue_view_ready
+    description: Gold daily-revenue table is populated
+    expectation: at least one day of revenue present
+    check_sql: SELECT count(*) AS days FROM main.acme_retail_poc.gold_daily_revenue
+  - id: pii_masked
+    description: Analyst role cannot read raw customer email
+    expectation: masked value returned when queried as an analyst

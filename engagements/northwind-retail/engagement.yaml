@@ -1,0 +1,35 @@
+client: Northwind Retail
+slug: northwind-retail
+catalog: main
+schema: northwind
+
+blueprints:
+  - lakehouse_medallion
+  - uc_governance
+  - perf_lab
+  - chaos_drills
+
+config:
+  governance:
+    table: customers
+    column: email
+    group: analysts
+  genie:
+    title: Northwind Retail - Genie
+    description: Natural-language Q&A for the Northwind Retail engagement, scoped to Gold.
+    tables:
+      - main.northwind.gold_daily_revenue
+
+requirements:
+  - POS event stream lands in BI-ready Gold within 15 minutes
+  - PII (customer email) is hidden from analyst roles
+  - Pipeline is operable by a 3-person data team after handover
+
+success_criteria:
+  - id: gold_fresh
+    description: Gold daily-revenue table is populated
+    expectation: at least one day of revenue present
+    check_sql: SELECT count(*) AS days FROM main.northwind.gold_daily_revenue
+  - id: pii_masked
+    description: Analyst role cannot read raw customer email
+    expectation: masked value returned when queried as an analyst

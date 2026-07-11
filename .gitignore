@@ -1,0 +1,31 @@
+# Secrets — NEVER commit
+.env
+.env.*
+!.env.example
+.databrickscfg
+*.token
+profiles.yml
+!profiles.example.yml
+
+# Databricks
+.databricks/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Generated scan output
+assessments/
+
+# Engagement runtime state (regenerated on each run)
+engagements/*/state.json
+engagements/*/audit.log
+
+# Local Claude Code settings (per-machine)
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db

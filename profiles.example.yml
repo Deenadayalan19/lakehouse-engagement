@@ -1,0 +1,31 @@
+# profiles.example.yml — copy to profiles.yml (gitignored) and edit.
+#
+# A profile names a client workspace and HOW to authenticate to it. Secrets are
+# NEVER stored here — reference the NAME of an environment variable (kept in
+# .env or your shell) that holds the token/secret. The `default` workspace comes
+# from .env (DATABRICKS_HOST / DATABRICKS_TOKEN) and needs no entry here.
+#
+# An engagement selects its target with:
+#   connection:
+#     profile: acme
+#
+# Verify any profile with:  python -m ps_platform doctor --profile acme
+
+profiles:
+  # Personal access token (PAT)
+  acme:
+    host: https://acme.cloud.databricks.com
+    auth: pat
+    token_env: ACME_TOKEN            # env var holding the PAT
+
+  # Service principal (OAuth machine-to-machine) — preferred for production
+  globex:
+    host: https://globex.cloud.databricks.com
+    auth: oauth-m2m
+    client_id_env: GLOBEX_SP_ID
+    client_secret_env: GLOBEX_SP_SECRET
+
+  # Delegate to an existing ~/.databrickscfg profile
+  contoso:
+    auth: databricks-cfg
+    cfg_profile: CONTOSO

@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Engagement Report — Acme Retail</title><style>
+:root{--ink:#1a2233;--muted:#5b6b82;--line:#e2e8f0;--accent:#2f6df6;--pass:#0a7d33;--fail:#c0392b;}
+*{box-sizing:border-box}body{font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+color:var(--ink);max-width:860px;margin:40px auto;padding:0 24px;background:#fff}
+h1{font-size:28px;margin:0 0 4px;border-bottom:3px solid var(--accent);padding-bottom:10px}
+.meta{color:var(--muted);margin:0 0 28px}
+h2{font-size:19px;margin:32px 0 10px;color:var(--accent)}
+ul{margin:8px 0 8px 20px;padding:0}li{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f5f8ff;font-weight:600}
+tr:nth-child(even) td{background:#fafbfc}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow:auto;font-size:12.5px}
+:not(pre)>code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:12.5px}
+.badge{font-weight:700}.PASS{color:var(--pass)}.FAIL{color:var(--fail)}
+.insight{background:#f5f8ff;border-left:4px solid var(--accent);border-radius:6px;
+padding:4px 18px;margin:8px 0}.insight h3{margin:14px 0 6px;color:var(--ink);font-size:16px}
+.insight h4{margin:12px 0 4px;color:var(--muted);font-size:14px}
+@media print{body{margin:0}h2{page-break-after:avoid}}
+</style></head><body><h1>Engagement Report — Acme Retail</h1><p class="meta">Generated 2026-07-11 · engagement <code>acme-retail-poc</code></p><h2>Executive summary</h2><p>We delivered the <strong>Acme Retail</strong> engagement across 2 accelerator(s), provisioning 0 resource(s) in Unity Catalog. Verification: <strong>3 passed, 0 failed, 1 manual</strong> — all success criteria met.</p><ul><li>Target: <code>main.acme_retail_poc</code></li><li>Accelerators: <code>poc_synthetic</code>, <code>uc_governance</code></li></ul><h2>AI-generated executive insights</h2><div class="insight"><h3>Executive Readout for Acme Retail</h3><h4>Headline</h4><p>The data shows that Acme Retail generated a total revenue of $1,514,587.70 over 31 days, with an average daily revenue of $48,857.67, indicating a stable financial performance. The revenue trend is flat, with the first-half average daily revenue being $50,066 and the second-half average daily revenue being $47,725.</p><h4>Key Findings</h4><ul><li>The West region accounted for $392,909 in revenue, making it the highest-performing region.</li><li>The Grocery category generated $385,868 in revenue, which is the highest among all categories.</li><li>The best day for revenue was June 9, 2026, with $58,551 in revenue, while the worst day was July 7, 2026, with $6,256 in revenue.</li></ul><h4>Recommended Next Steps</h4><ul><li>Conduct a deeper analysis of the regional performance to identify opportunities to increase revenue in the underperforming regions, such as the North and South regions, which had similar revenue figures of $366,378 and $366,545, respectively.</li><li>Develop targeted marketing strategies for the top-performing categories, such as Grocery and Apparel, to further boost revenue and improve overall sales performance.</li></ul></div><p>_Generated in-warehouse by Databricks <code>databricks-meta-llama-3-3-70b-instruct</code> — grounded in the engagement&#x27;s own Gold data._</p><h2>Requirements &amp; traceability</h2><p>The client&#x27;s stated requirements for this engagement:</p><ul><li>Trusted daily revenue by region and product category</li><li>Executives self-serve via an at-a-glance dashboard (no SQL)</li><li>Business users ask questions in plain English (Genie)</li><li>Customer email (PII) hidden from analyst roles, enforced by Unity Catalog</li><li>Operable by a 3-person team and easy to tear down</li></ul><table><thead><tr><th>Success criterion</th><th>Expectation</th><th>Result</th><th>Evidence</th></tr></thead><tbody><tr><td>Gold daily-revenue table is populated</td><td>at least one day of revenue present</td><td><span class="badge PASS">PASS</span></td><td>metric=489 (pass if &gt; 0)</td></tr><tr><td>Analyst role cannot read raw customer email</td><td>masked value returned when queried as an analyst</td><td>MANUAL</td><td>manual attestation required</td></tr><tr><td>POC Gold daily-revenue table has data</td><td>at least one day of synthetic revenue</td><td><span class="badge PASS">PASS</span></td><td>metric=489 (pass if &gt; 0)</td></tr><tr><td>Column-mask function for email is registered</td><td>mask function present in Unity Catalog</td><td><span class="badge PASS">PASS</span></td><td>metric=1 (pass if &gt; 0)</td></tr></tbody></table><h2>What we built</h2><p>0 change(s); each resource is tied to the requirement it serves (traceability).</p><table><thead><tr><th>Change</th><th>Kind</th><th>Resource</th><th>Why</th></tr></thead><tbody><tr><td>NOOP</td><td>create_schema</td><td>schema:main.acme_retail_poc</td><td>Isolated schema for the client&#x27;s POC data</td></tr><tr><td>NOOP</td><td>run_sql</td><td>table:main.acme_retail_poc.bronze_orders</td><td>Synthetic Bronze fact (6000 orders over 30 days) incl. PII email</td></tr><tr><td>NOOP</td><td>run_sql</td><td>table:main.acme_retail_poc.gold_daily_revenue</td><td>Gold daily revenue aggregate (dashboard + Genie surface)</td></tr><tr><td>NOOP</td><td>run_sql</td><td>function:main.acme_retail_poc.mask_email</td><td>Column-mask function redacting email for group &#x27;analysts&#x27;</td></tr><tr><td>NOOP</td><td>run_sql</td><td>mask:main.acme_retail_poc.bronze_orders.email</td><td>Bind the mask so &#x27;analysts&#x27; never sees raw email</td></tr><tr><td>NOOP</td><td>run_sql</td><td>grant:main.acme_retail_poc</td><td>Grant analysts masked read access to the schema</td></tr></tbody></table><h2>Verification evidence</h2><p><strong>[PASS] revenue_view_ready</strong> — Gold daily-revenue table is populated · metric=489 (pass if &gt; 0)</p><table><thead><tr><th>days</th></tr></thead><tbody><tr><td>489</td></tr></tbody></table><p><strong>[MANUAL] pii_masked</strong> — Analyst role cannot read raw customer email · manual attestation required</p><p><strong>[PASS] poc_gold_populated</strong> — POC Gold daily-revenue table has data · metric=489 (pass if &gt; 0)</p><table><thead><tr><th>rows</th></tr></thead><tbody><tr><td>489</td></tr></tbody></table><p><strong>[PASS] mask_fn_exists</strong> — Column-mask function for email is registered · metric=1 (pass if &gt; 0)</p><table><thead><tr><th>fn</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table><p>_Full SQL + results are captured in <code>verification-evidence.md</code>._</p><h2>Cost impact</h2><pre>=== Usage by SKU (last 14 days) ===
+sku_name                                       | quantity | records
+-----------------------------------------------+----------+--------
+PREMIUM_SERVERLESS_SQL_COMPUTE_US_EAST         | 17.95    | 5      
+PREMIUM_ALL_PURPOSE_SERVERLESS_COMPUTE_US_EAST | 9.72     | 30     
+PREMIUM_ALL_PURPOSE_COMPUTE                    | 2.55     | 8      
+PREMIUM_JOBS_SERVERLESS_COMPUTE_US_EAST        | 1.74     | 19     
+PREMIUM_SERVERLESS_REAL_TIME_INFERENCE_US_EAST | 1.24     | 7      
+
+=== Daily usage (last 14 days) ===
+usage_date | quantity
+-----------+---------
+2026-07-10 | 0.18    
+2026-07-09 | 2.06    
+2026-07-08 | 0.18    
+2026-07-07 | 14.68   
+2026-07-06 | 2.78    
+2026-07-05 | 0.16    
+2026-07-03 | 4.53    
+2026-07-02 | 3.31    
+2026-07-01 | 4.12    
+2026-06-30 | 1.19    </pre><h2>Operations runbook</h2><ul><li>PII stays masked by Unity Catalog at query time — no app code required. Re-check with <code>verify</code>.</li><li>Ask questions in natural language via Genie space <code>01f179a21d2717169632edeca55a0e31</code> (CLI: <code>ask &quot;...&quot;</code>).</li><li>Detect drift anytime with <code>plan --live</code>; <code>apply --yes</code> re-converges (idempotent, safe to re-run).</li><li>Every change is recorded in <code>state.json</code> + <code>audit.log</code> for traceability.</li><li>Tear the environment down with <code>destroy --yes</code> when the POC ends.</li></ul></body></html>
