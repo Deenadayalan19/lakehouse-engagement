@@ -281,6 +281,18 @@ def cmd_visual(args) -> None:
     print("  Open in any browser (no Databricks login needed).")
 
 
+def cmd_lineage(args) -> None:
+    """Render Unity Catalog table lineage for the engagement's schema."""
+    from . import lineage
+    e = _load(args.engagement)
+    edges = lineage.table_lineage(e.catalog, e.schema)
+    print(f"Lineage for {e.catalog}.{e.schema}: {len(edges)} edge(s)")
+    for src, tgt in edges[:20]:
+        print(f"  {src}  ->  {tgt}")
+    out = write_report(e, lineage.render_markdown(e.catalog, e.schema, edges), "lineage.md")
+    print(f"\nWritten: {out}  (Mermaid graph renders on GitHub)")
+
+
 def cmd_insights(args) -> None:
     """AI Insight Engine: profile the Gold data and have Databricks' LLM narrate it."""
     from .insights.engine import generate_insights
@@ -435,6 +447,7 @@ def build_parser() -> argparse.ArgumentParser:
     add("dashboard", cmd_dashboard)
     add("visual", cmd_visual)
     add("insights", cmd_insights)
+    add("lineage", cmd_lineage)
     add("poc", cmd_poc)
     add("blueprints", cmd_blueprints, needs_engagement=False)
     add("profiles", cmd_profiles, needs_engagement=False)

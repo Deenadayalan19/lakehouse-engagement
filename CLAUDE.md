@@ -45,6 +45,7 @@ can't encode `└`, `—`, etc.).
 | `verify <eng> [--strict]` | Run success-criteria SQL, evaluate results, capture evidence. `--strict` exits non-zero on failure. |
 | `report <eng>` | Client deliverable: `report.md` + styled `report.html` (with AI insights). |
 | `insights <eng>` | AI executive narrative (`ai_query`) + `ai_forecast` outlook. |
+| `lineage <eng>` | Render UC table lineage (`system.access.table_lineage`) → Mermaid graph. |
 | `dashboard <eng>` | Create/publish a Databricks AI/BI (Lakeview) dashboard. |
 | `visual <eng>` | Self-contained HTML dashboard (SVG, offline, no Databricks login). |
 | `genie-space <eng>` | Create/update a Genie space over the Gold tables. |
@@ -73,6 +74,7 @@ ps_platform/
     uc.py           read-only Unity Catalog introspection
     genie.py        Genie Q&A (ask) + ensure_space (create/update)
     dashboards.py   Lakeview AI/BI dashboards (create/publish/trash)
+    monitoring.py   Lakehouse Monitoring (quality_monitors create/get/delete)
   engagement/     the engine
     model.py        Engagement + Resource + SuccessCriterion (from engagement.yaml)
     plan.py         build_plan (offline or --live drift) -> Plan/Action
@@ -83,9 +85,11 @@ ps_platform/
     report.py       structured deliverable -> markdown + styled HTML
     visual_dashboard.py  self-contained SVG HTML dashboard
   blueprints/     opinionated PS accelerators (register into a registry)
-    lakehouse_medallion, uc_governance, perf_lab, chaos_drills, poc_synthetic
+    lakehouse_medallion, uc_governance, perf_lab, chaos_drills, poc_synthetic,
+    lakehouse_monitoring
   discovery/      read-only assessment: inventory + detectors + report
   insights/       AI Insight Engine: gather (profile) + forecast + narrate
+  lineage.py      UC table lineage from system.access.table_lineage -> Mermaid
   finops.py       cost summary
   cli.py          argparse entrypoint (python -m ps_platform)
 engagements/<slug>/  engagement.yaml, state.json, audit.log, deliverables/

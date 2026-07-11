@@ -31,6 +31,12 @@ def _dispatch(resource: Resource) -> None:
         if p.get("run", True):
             print("    running pipeline (a few minutes) ...")
             print(f"    pipeline finished: {run_pipeline(info.pipeline_id, timeout_s=900)}")
+    elif kind == "create_monitor":
+        from ..drivers.monitoring import ensure_monitor
+        from ..drivers.sql import default_warehouse_id
+        info = ensure_monitor(p["table"], p["output_schema"], p["assets_dir"],
+                              warehouse_id=default_warehouse_id())
+        print(f"    monitor on {info.table} (status {info.status})")
     elif kind in ("run_sql", "apply_grant"):
         from ..drivers.sql import run_sql
         run_sql(p["statement"])
@@ -122,6 +128,9 @@ def _teardown(resource_id: str, params: dict) -> str:
         from ..drivers.sql import run_sql
         run_sql(f"ALTER TABLE {cat}.{sch}.{tbl} ALTER COLUMN {col} DROP MASK")
         return "mask unbound"
+    if kind == "monitor":
+        from ..drivers.monitoring import delete_monitor
+        return "monitor deleted" if delete_monitor(rest) else "monitor absent"
     return "skipped (not reversible)"
 
 

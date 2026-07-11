@@ -90,6 +90,9 @@ def exists(resource: Resource) -> bool | None:
             return _function_exists(rest)
         if kind == "mask":
             return _mask_exists(rest)
+        if kind == "monitor":
+            from ..drivers.monitoring import monitor_exists
+            return monitor_exists(rest)
         # grants and anything else aren't cheaply probeable -> unknown
         return None
     except Exception:  # noqa: BLE001

@@ -10,6 +10,7 @@ schema: acme_retail_poc
 blueprints:
   - poc_synthetic
   - uc_governance
+  - lakehouse_monitoring
 
 config:
   poc:                          # brief: looks like Acme's business, ~30 days
