@@ -1,5 +1,6 @@
 """ps_platform CLI — one command per engagement phase.
 
+    python -m ps_platform init      <slug> [--client N] [--blueprints a,b]
     python -m ps_platform discover  --catalog <cat> [--schema <sch>]
     python -m ps_platform plan      <engagement> [--live]
     python -m ps_platform apply     <engagement> [--yes]
@@ -33,6 +34,57 @@ from .engagement.executor import apply as apply_plan, destroy as destroy_engagem
 from .engagement.verify import verify as run_verify, render_evidence
 from .engagement.report import render_markdown, write_report
 from . import finops
+
+
+def cmd_init(args) -> None:
+    """Scaffold a new engagement folder (deterministic). The author-engagement
+    skill then maps the client brief into the config."""
+    slug = args.slug
+    root = Path("engagements") / slug
+    yaml_path = root / "engagement.yaml"
+    if yaml_path.exists():
+        print(f"Engagement already exists: {yaml_path} (not overwriting).")
+        return
+    schema = slug.replace("-", "_")
+    client = args.client or slug.replace("-", " ").title()
+    blueprints = [b.strip() for b in
+                  (args.blueprints or "poc_synthetic,uc_governance").split(",") if b.strip()]
+
+    lines = [f"client: {client}", f"slug: {slug}", f"catalog: {args.catalog}",
+             f"schema: {schema}", "", "blueprints:"]
+    lines += [f"  - {b}" for b in blueprints]
+    lines += ["", "config:"]
+    if "poc_synthetic" in blueprints:
+        lines += ["  poc:", "    rows: 6000", "    days: 30",
+                  "    regions: [North, South, East, West]",
+                  "    categories: [CategoryA, CategoryB, CategoryC, CategoryD]",
+                  "    email_domain: example.com"]
+    if "uc_governance" in blueprints:
+        create_table = "false" if "poc_synthetic" in blueprints else "true"
+        table = "bronze_orders" if "poc_synthetic" in blueprints else "customers"
+        lines += ["  governance:", f"    table: {table}",
+                  f"    create_table: {create_table}",
+                  "    column: email", "    group: analysts"]
+    lines += ["  genie:", f"    title: {client} - Genie", "    tables:",
+              f"      - {args.catalog}.{schema}.gold_daily_revenue",
+              "  dashboard:", f"    title: {client} - Executive POC",
+              "    date_col: day", "    measure_col: revenue",
+              "    category_col: category", "",
+              "requirements:", "  - <requirement from the brief>", "",
+              "success_criteria:", "  - id: revenue_view_ready",
+              "    description: Gold daily-revenue table is populated",
+              "    expectation: at least one day of revenue present",
+              f"    check_sql: SELECT count(*) AS days FROM {args.catalog}.{schema}.gold_daily_revenue",
+              ""]
+
+    root.mkdir(parents=True, exist_ok=True)
+    yaml_path.write_text("\n".join(lines), encoding="utf-8")
+    (root / "use-case.md").write_text(
+        f"# Use-case brief - {client}\n\n<Paste the client brief here.>\n", encoding="utf-8")
+    print(f"Scaffolded {yaml_path}")
+    print(f"  blueprints: {', '.join(blueprints)}")
+    print("Next: paste the brief into use-case.md, refine the config, then "
+          f"`python -m ps_platform poc engagements/{slug}`.")
 
 
 def _load(path: str) -> Engagement:
@@ -349,6 +401,14 @@ def build_parser() -> argparse.ArgumentParser:
             sp.add_argument("engagement", help="engagement folder or engagement.yaml")
         sp.set_defaults(func=fn)
         return sp
+
+    ini = sub.add_parser("init", help="scaffold a new engagement folder")
+    ini.add_argument("slug", help="engagement slug (folder name)")
+    ini.add_argument("--client", help="client display name (default: derived from slug)")
+    ini.add_argument("--catalog", default="main", help="target catalog (default: main)")
+    ini.add_argument("--blueprints", help="comma-separated blueprints "
+                     "(default: poc_synthetic,uc_governance)")
+    ini.set_defaults(func=cmd_init)
 
     disc = sub.add_parser("discover", help="read-only assessment of a client workspace")
     disc.add_argument("--catalog", required=True, help="catalog to assess")

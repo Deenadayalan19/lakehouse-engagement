@@ -1,0 +1,48 @@
+# Starter engagement — fill in the <PLACEHOLDERS> and delete what you don't use.
+# Each choice should trace back to a line in use-case.md.
+client: <Client Name>
+slug: <client-slug>
+catalog: main
+schema: <client_slug_with_underscores>
+
+# connection:            # uncomment to target a non-default client workspace
+#   profile: <profile-name-from-profiles.yml>
+
+blueprints:
+  - poc_synthetic        # synthetic client-flavored data (Bronze + Gold)
+  - uc_governance        # PII masking (remove if no PII)
+
+config:
+  poc:
+    rows: 6000
+    days: 30
+    regions: [North, South, East, West]
+    categories: [<CatA>, <CatB>, <CatC>, <CatD>]
+    email_domain: <client-domain.com>
+  governance:
+    table: bronze_orders      # the table holding PII
+    create_table: false       # mask the EXISTING synthetic table, don't replace it
+    column: email
+    group: analysts
+  genie:
+    title: <Client> - Genie
+    tables:
+      - main.<schema>.gold_daily_revenue
+  dashboard:
+    title: <Client> - Executive POC
+    date_col: day
+    measure_col: revenue
+    category_col: category
+
+requirements:
+  - <requirement 1 from the brief>
+  - <requirement 2 from the brief>
+
+success_criteria:
+  - id: revenue_view_ready
+    description: Gold daily-revenue table is populated
+    expectation: at least one day of revenue present
+    check_sql: SELECT count(*) AS days FROM main.<schema>.gold_daily_revenue
+  - id: pii_masked
+    description: Analyst role cannot read raw customer email
+    expectation: masked value returned when queried as an analyst

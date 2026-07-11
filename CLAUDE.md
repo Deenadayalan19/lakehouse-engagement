@@ -142,6 +142,23 @@ engagements/<slug>/  engagement.yaml, state.json, audit.log, deliverables/
   (`date_add(current_date(), -CAST(rand()*days AS INT))`) to avoid a partial-day
   low outlier at the series edge.
 
+## Skills (.claude/skills/) — the thinking layer
+
+Design in three layers: **capabilities live as blueprints (code)**, **mechanics
+live as CLI commands (tested)**, and **skills are thin, on-demand guidance** that
+carry judgment + the hard-won gotchas — they reference this file, never duplicate it.
+
+- **Capability skills** (one per domain, each holds its expertise + gotchas):
+  `discovery`, `medallion-pipeline`, `uc-governance`, `dashboards`, `genie-insights`.
+- **`author-engagement`** — read a client brief → choose blueprints/config → write
+  `engagement.yaml` (bundles a template; scaffold mechanics via `init`).
+- **`extend-platform`** — how to add a new blueprint/capability; bundles a blueprint
+  template + `references/databricks-cookbook.md` (the verified Genie / Lakeview /
+  ai_* formats). This is how the platform grows.
+
+Rule for adding a skill: only if it carries real judgment or reference depth the
+CLI/CLAUDE.md don't. Put mechanics in a CLI command, not skill prose.
+
 ## Conventions
 
 - Never commit secrets: `.env`, `profiles.yml`, `*.token` are gitignored.
